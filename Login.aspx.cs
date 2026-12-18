@@ -16,7 +16,19 @@ namespace POSInventorySystem
 
         protected void btnLogin_Click(object sender, EventArgs e)
         {
+            if (string.IsNullOrWhiteSpace(txtUsername.Text))
+            {
+                lblMessage.Text = "Please enter your username.";
+                return;
+            }
 
+            if (string.IsNullOrWhiteSpace(txtPassword.Text))
+            {
+                lblMessage.Text = "Please enter your password.";
+                return;
+            }
+
+            lblMessage.Text = "Database authentication is not yet available.";
         }
     }
 }
