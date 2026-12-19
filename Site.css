@@ -1,12 +1,28 @@
 ﻿
-body {
+/*1. GENERAL PAGE STYLING */
+html, body {
     margin: 0;
-    background-color: #f5f5f5;
-    color: #333;
-   
+    padding: 0;
 }
 
-/* Navigation bar */
+body {
+    background-color: #f5f5f5;
+    color: #333;
+}
+
+/*2. MAIN PAGE LAYOUT */
+#form1 {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.container {
+    padding: 5px;
+    flex: 1;
+}
+
+/*3. NAVIGATION BAR*/
 .navbar {
     background-color: #1f2937;
     color: white;
@@ -14,6 +30,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-shrink: 0;
 }
 
     .navbar h2 {
@@ -35,21 +52,17 @@ body {
             color: #60a5fa;
         }
 
-/* Main content */
-.container {
-    padding: 5px;
-}
-
-/* Footer */
+/*4. FOOTER*/
 footer {
     background-color: #1f2937;
     color: white;
     text-align: center;
     padding: 12px;
+    margin-top: auto;
+    flex-shrink: 0;
 }
 
-
-/* Login page */
+/*5. LOGIN PAGE*/
 .login-form {
     background-color: white;
     padding: 25px;
@@ -63,3 +76,86 @@ footer {
         padding: 8px;
         box-sizing: border-box;
     }
+
+/*6. DASHBOARD SUMMARY CARDS*/
+.dashboard-cards {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+.dashboard-card {
+    background: white;
+    padding: 20px;
+    flex: 1;
+    min-width: 180px;
+    border-radius: 5px;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+}
+
+    .dashboard-card h3 {
+        color: #555;
+        font-size: 16px;
+    }
+
+    .dashboard-card h2 {
+        color: #222;
+        font-size: 26px;
+    }
+
+/*7. DASHBOARD SECTIONS*/
+.dashboard-section {
+    background: white;
+    padding: 20px;
+    margin-top: 25px;
+    border-radius: 5px;
+}
+
+.chart-placeholder {
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f5f5f5;
+    color: #666;
+    border-radius: 5px;
+}
+
+/*8. RECENT SALES TABLE*/
+.recent-sales-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .recent-sales-table th,
+    .recent-sales-table td {
+        padding: 12px;
+        border: 1px solid #ddd;
+        text-align: left;
+    }
+
+    .recent-sales-table th {
+        background: #333;
+        color: white;
+    }
+
+/*9. DASHBOARD QUICK LINKS*/
+.quick-links {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+    .quick-links a {
+        background: #333;
+        color: white;
+        padding: 10px 16px;
+        text-decoration: none;
+        border-radius: 4px;
+    }
+
+        .quick-links a:hover {
+            background: #555;
+        }
