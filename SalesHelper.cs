@@ -44,7 +44,7 @@ namespace POSInventorySystem
             using (SqlConnection con = new SqlConnection(cs))
             {
                 SqlDataAdapter da = new SqlDataAdapter(
-                    "select p.Name, si.Quantity, si.UnitPrice, si.Subtotal " +
+                    "select p.Name, si.Quantity, si.UnitPrice, si.Total " +
                     "from SaleItems si join Products p on p.ProductId = si.ProductId where si.SaleId = @id", con);
                 da.SelectCommand.Parameters.AddWithValue("@id", saleId);
                 DataTable dt = new DataTable();

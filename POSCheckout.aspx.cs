@@ -181,6 +181,22 @@ namespace POSInventorySystem
         protected void txtAmountPaid_TextChanged(object sender, EventArgs e) { BindCart(); }
 
         //  complete the sale (one database transaction) 
+        
+        bool IsIdentity(SqlConnection con, SqlTransaction tx, string table, string column)
+        {
+            SqlCommand c = new SqlCommand("select COLUMNPROPERTY(OBJECT_ID(@t), @c, 'IsIdentity')", con, tx);
+            c.Parameters.AddWithValue("@t", table);
+            c.Parameters.AddWithValue("@c", column);
+            return Convert.ToInt32(c.ExecuteScalar()) == 1;
+        }
+
+        int NextId(SqlConnection con, SqlTransaction tx, string table, string column)
+        {
+            SqlCommand c = new SqlCommand(
+                "select ISNULL(MAX(" + column + "), 0) + 1 from " + table + " with (UPDLOCK, HOLDLOCK)", con, tx);
+            return Convert.ToInt32(c.ExecuteScalar());
+        }
+
         protected void btnComplete_Click(object sender, EventArgs e)
         {
             if (Cart.Rows.Count == 0) { ShowError("The cart is empty."); return; }
@@ -202,9 +218,22 @@ namespace POSInventorySystem
                 SqlTransaction tx = con.BeginTransaction();
                 try
                 {
-                    SqlCommand sale = new SqlCommand(
-                        "insert into Sales (UserId, SaleDate, TotalAmount, PaymentMethod, AmountPaid, ChangeDue) " +
-                        "values (@u, GETDATE(), @t, @m, @p, @c); select SCOPE_IDENTITY();", con, tx);
+                    // 1. the sale
+                    SqlCommand sale;
+                    if (IsIdentity(con, tx, "Sales", "SaleId"))
+                    {
+                        sale = new SqlCommand(
+                            "insert into Sales (UserId, SaleDate, TotalAmount, PaymentMethod, AmountPaid, ChangeDue) " +
+                            "values (@u, GETDATE(), @t, @m, @p, @c); select SCOPE_IDENTITY();", con, tx);
+                    }
+                    else
+                    {
+                        saleId = NextId(con, tx, "Sales", "SaleId");
+                        sale = new SqlCommand(
+                            "insert into Sales (SaleId, UserId, SaleDate, TotalAmount, PaymentMethod, AmountPaid, ChangeDue) " +
+                            "values (@sid, @u, GETDATE(), @t, @m, @p, @c); select @sid;", con, tx);
+                        sale.Parameters.AddWithValue("@sid", saleId);
+                    }
                     sale.Parameters.AddWithValue("@u", userId);
                     sale.Parameters.AddWithValue("@t", total);
                     sale.Parameters.AddWithValue("@m", ddlPayment.SelectedValue);
@@ -212,13 +241,17 @@ namespace POSInventorySystem
                     sale.Parameters.AddWithValue("@c", change);
                     saleId = Convert.ToInt32(sale.ExecuteScalar());
 
+                    // 2. the items
+                    bool itemIdentity = IsIdentity(con, tx, "SaleItems", "SaleItemId");
+                    int nextItemId = itemIdentity ? 0 : NextId(con, tx, "SaleItems", "SaleItemId");
+
                     foreach (DataRow r in Cart.Rows)
                     {
                         int id = Convert.ToInt32(r["ProductId"]);
                         int qty = Convert.ToInt32(r["Quantity"]);
                         decimal price = Convert.ToDecimal(r["UnitPrice"]);
 
-                        
+                        // reduce stock only if there is enough (no negative stock)
                         SqlCommand stock = new SqlCommand(
                             "update Products set QuantityInStock = QuantityInStock - @q, UpdatedAt = GETDATE() " +
                             "where ProductId = @id and QuantityInStock >= @q", con, tx);
@@ -232,8 +265,9 @@ namespace POSInventorySystem
                         }
 
                         SqlCommand item = new SqlCommand(
-                            "insert into SaleItems (SaleId, ProductId, Quantity, UnitPrice, Total) " +
-                            "values (@s, @id, @q, @up, @tot)", con, tx);
+                            "insert into SaleItems (" + (itemIdentity ? "" : "SaleItemId, ") + "SaleId, ProductId, Quantity, UnitPrice, Total) " +
+                            "values (" + (itemIdentity ? "" : "@iid, ") + "@s, @id, @q, @up, @tot)", con, tx);
+                        if (!itemIdentity) { item.Parameters.AddWithValue("@iid", nextItemId++); }
                         item.Parameters.AddWithValue("@s", saleId);
                         item.Parameters.AddWithValue("@id", id);
                         item.Parameters.AddWithValue("@q", qty);
