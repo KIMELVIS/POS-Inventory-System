@@ -4,9 +4,9 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
 
-    <h2>Login</h2>
-
     <div class="login-form">
+
+    <h2>Login</h2>
 
         <asp:ValidationSummary ID="ValidationSummary1"
             runat="server" ForeColor="Red" />
@@ -30,7 +30,7 @@
 
         <asp:Label runat="server" Text="Password"></asp:Label>
         <asp:TextBox ID="txtPassword" runat="server"
-            TextMode="Password"></asp:TextBox>
+            TextMode="Password" MaxLength="128"></asp:TextBox>
 
         <asp:RequiredFieldValidator ID="rfvPassword"
             runat="server"
@@ -45,6 +45,11 @@
         <asp:Button ID="btnLogin" runat="server"
             Text="Login"
             OnClick="btnLogin_Click" />
+
+        <br /><br />
+        <asp:HyperLink ID="lnkInitialSetup" runat="server"
+            NavigateUrl="~/AdminSetup.aspx"
+            Text="Set up the initial administrator" />
 
     </div>
 

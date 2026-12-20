@@ -541,6 +541,12 @@ These roles are examples. Permissions must be configured and enforced by the app
 
 ### Database Initialization
 
+For this Web Forms application, create the initial administrator through `AdminSetup.aspx` from the local machine before exposing the app remotely. Enter a username and password of at least eight characters; the setup fills the required name and email fields automatically. The page is available only while the `Users` table is empty, and stores the password as a salted PBKDF2-SHA256 hash. After the first account is created, the setup page redirects to login and cannot create another initial account.
+
+After signing in as an administrator, open **Users** to create staff accounts, assign Admin, Manager, or Cashier roles, change roles, and activate or deactivate accounts. Passwords are stored as salted PBKDF2-SHA256 hashes; at least one active administrator must remain.
+
+Run `Database/StockMovements.sql` once against the configured database to enable stock-adjustment history. The script only creates the missing table and index.
+
 If the application uses database seeding, ensure that:
 
 - Required roles are created before users are assigned to them.

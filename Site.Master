@@ -15,13 +15,13 @@
             <h2>POS Inventory</h2>
 
             <div class="nav-links">
-                <a href="Default.aspx">Dashboard</a>
+                <a href="Dashboard.aspx">Dashboard</a>
                 <a href="Products.aspx">Products</a>
                 <a href="Categories.aspx">Categories</a>
                 <a href="Inventory.aspx">Inventory</a>
                 <a href="POSCheckout.aspx">POS Checkout</a>
                 <a href="Sales.aspx">Sales</a>
-                <a href="Users.aspx">Users</a>
+                <asp:HyperLink ID="lnkUsers" runat="server" NavigateUrl="~/Users.aspx" Text="Users" />
                 <a href="Logout.aspx">Logout</a>
             </div>
         </nav>

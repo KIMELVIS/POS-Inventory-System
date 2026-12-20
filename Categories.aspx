@@ -32,7 +32,7 @@
         <br />
 
         <asp:TextBox ID="txtCategoryName" runat="server"
-            Width="300px" />
+            Width="300px" MaxLength="100" />
 
         <asp:RequiredFieldValidator ID="rfvCategoryName"
             runat="server"
@@ -50,7 +50,7 @@
         <asp:TextBox ID="txtDescription" runat="server"
             TextMode="MultiLine"
             Rows="3"
-            Width="300px" />
+            Width="300px" MaxLength="250" />
 
         <br /><br />
 
@@ -111,6 +111,12 @@
                         CommandName="DeactivateCategory"
                         CommandArgument='<%# Eval("CategoryId") %>'
                         Visible='<%# Convert.ToBoolean(Eval("IsActive")) %>' />
+
+                    <asp:Button ID="btnActivate" runat="server"
+                        Text="Activate"
+                        CommandName="ActivateCategory"
+                        CommandArgument='<%# Eval("CategoryId") %>'
+                        Visible='<%# !Convert.ToBoolean(Eval("IsActive")) %>' />
 
                     <asp:Button ID="btnDelete" runat="server"
                         Text="Delete"

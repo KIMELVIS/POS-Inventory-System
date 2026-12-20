@@ -11,7 +11,7 @@ namespace POSInventorySystem
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-
+            lnkUsers.Visible = string.Equals(Convert.ToString(Session["Role"]), "Admin", StringComparison.Ordinal);
         }
     }
 }
