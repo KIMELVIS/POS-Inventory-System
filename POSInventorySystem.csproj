@@ -102,6 +102,7 @@
     <Content Include="About.aspx" />
     <Content Include="AccessDenied.aspx" />
     <Content Include="Contact.aspx" />
+    <Content Include="Database\SampleData.sql" />
     <Content Include="Inventory.aspx" />
     <Content Include="ProductCreate.aspx" />
     <Content Include="ProductDetails.aspx" />
