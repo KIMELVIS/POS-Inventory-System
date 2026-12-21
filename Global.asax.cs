@@ -13,7 +13,7 @@ namespace POSInventorySystem
     {
         void Application_Start(object sender, EventArgs e)
         {
-            // Code that runs on application startup
+            // Register friendly URLs and static-resource bundles once when the web application starts.
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);
         }

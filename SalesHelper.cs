@@ -13,6 +13,7 @@ namespace POSInventorySystem
     {
         static string cs = ConfigurationManager.ConnectionStrings["POSInventory"].ConnectionString;
 
+        // Admins and managers can review all sales; cashiers are limited to their own.
         public static bool IsPrivileged(object role)
         {
             string r = Convert.ToString(role);

@@ -10,6 +10,7 @@ namespace POSInventorySystem
         private const int HashSize = 32;
         private const string FormatPrefix = "PBKDF2-SHA256";
 
+        // Stored hashes include the algorithm, work factor, random salt, and derived hash for verification.
         internal static string HashPassword(string password)
         {
             byte[] salt = new byte[SaltSize];
@@ -56,6 +57,7 @@ namespace POSInventorySystem
             }
 
             byte[] actualHash = DeriveHash(password, salt, iterations);
+            // Compare every byte so a mismatch does not reveal the first differing position.
             int difference = 0;
             for (int i = 0; i < expectedHash.Length; i++)
             {

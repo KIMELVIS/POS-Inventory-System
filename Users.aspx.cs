@@ -226,6 +226,7 @@ namespace POSInventorySystem
             ShowMessage(isActive ? "User activated." : "User deactivated.", true);
         }
 
+        // Call within the role/status transaction so the last-admin check cannot race another administrator change.
         private static int CountActiveAdmins(SqlConnection connection, SqlTransaction transaction)
         {
             using (var command = new SqlCommand(

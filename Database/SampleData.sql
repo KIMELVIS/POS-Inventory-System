@@ -1,5 +1,6 @@
 -- Sample sales and inventory seed data for a presentation database.
 -- Safe to run once. Historical sales are attributed to the first active administrator.
+-- The transaction makes the seed all-or-nothing; existing sample SKUs stop a duplicate run before changes begin.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
@@ -23,11 +24,13 @@ BEGIN TRY
 	IF @AdminUserId IS NULL
 		THROW 50002, 'Create an active administrator account before adding sample records.', 1;
 
+	-- Add only categories that are not already present, assigning new keys after the current maximum.
 	DECLARE @CategorySeed TABLE (Name varchar(100) NOT NULL, Description varchar(250) NOT NULL);
 	INSERT INTO @CategorySeed (Name, Description)
 	VALUES
 		('Bakery', 'Bread and baked goods'),
 		('Dairy', 'Milk and chilled dairy products'),
+		('Drinks', 'Bottled and packaged beverages'),
 		('Household', 'Everyday household essentials'),
 		('Pantry', 'Staple food and cooking ingredients'),
 		('Snacks', 'Biscuits and packaged snacks');
@@ -91,6 +94,7 @@ BEGIN TRY
 	WHERE SKU IN ('DRK-002','DRK-003','DRK-004','DAI-001','BAK-001','PAN-001',
 				  'PAN-002','PAN-003','PAN-004','SNK-001','HOM-001','HOM-002');
 
+	-- These fixed dates and payment methods make the generated history repeatable for demos.
 	DECLARE @Sales TABLE
 	(
 		SampleNo int NOT NULL,
@@ -131,6 +135,7 @@ BEGIN TRY
 		(29, '2026-12-21T09:36:00', 'Card', 0.00),
 		(30, '2026-12-21T15:12:00', 'M-Pesa', 0.00);
 
+	-- Generate two deterministic product lines per sale, then calculate totals using the checkout tax rate.
 	DECLARE @SaleLines TABLE
 	(
 		SampleNo int NOT NULL,
@@ -166,6 +171,7 @@ BEGIN TRY
 		GROUP BY SampleNo
 	) subtotals;
 
+	-- Check aggregate demand before applying any stock deductions so insufficient inventory aborts the seed.
 	IF EXISTS
 	(
 		SELECT 1
@@ -176,6 +182,7 @@ BEGIN TRY
 	)
 		THROW 50003, 'Sample sales exceed available stock; no data was changed.', 1;
 
+	-- Allocate explicit keys so this seed works with schemas whose primary keys are not IDENTITY columns.
 	DECLARE @SaleIds TABLE (SampleNo int NOT NULL, SaleId int NOT NULL);
 	INSERT INTO @SaleIds (SampleNo, SaleId)
 	SELECT SampleNo,

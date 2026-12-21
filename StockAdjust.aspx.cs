@@ -57,6 +57,7 @@ namespace POSInventorySystem
             }
         }
 
+        // Record a signed stock change with its reason and the current user's ID.
         protected void btnSave_Click(object sender, EventArgs e)
         {
             if (!Page.IsValid) return;

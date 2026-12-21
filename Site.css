@@ -159,3 +159,102 @@ footer {
         .quick-links a:hover {
             background: #555;
         }
+
+/* Shared form, report, and navigation polish. */
+.container {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+input[type="text"], input[type="password"], input[type="number"], input[type="date"], select, textarea {
+    max-width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+input[type="submit"], button, .quick-links a {
+    cursor: pointer;
+}
+
+input[type="submit"], button {
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 4px;
+    background: #2563eb;
+    color: #fff;
+}
+
+input[type="submit"]:hover, button:hover {
+    background: #1d4ed8;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: 2px solid #93c5fd;
+    outline-offset: 1px;
+}
+
+.data-grid, .recent-sales-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+.data-grid th, .data-grid td {
+    padding: 10px;
+    border: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+.data-grid th {
+    background: #1f2937;
+    color: #fff;
+}
+
+.data-grid tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.report-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+}
+
+.message-error {
+    display: block;
+    margin: 8px 0;
+    color: #b91c1c;
+}
+
+@media (max-width: 760px) {
+    .navbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+        padding: 14px 18px;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .container {
+        padding: 14px;
+    }
+
+    .data-grid {
+        min-width: 680px;
+    }
+}

@@ -1,3 +1,4 @@
+-- Store each stock adjustment as an audit record and add an index for product history lookups.
 IF OBJECT_ID(N'dbo.StockMovements', N'U') IS NULL
 BEGIN
 	CREATE TABLE dbo.StockMovements

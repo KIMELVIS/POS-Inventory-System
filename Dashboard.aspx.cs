@@ -67,6 +67,7 @@ namespace POSInventorySystem
             totals.Columns.Add("TotalAmount", typeof(decimal));
 
             DateTime firstDay = DateTime.Today.AddDays(-6);
+            // Use an exclusive tomorrow boundary so all times on the seventh day are included.
             string userFilter = SalesHelper.IsPrivileged(Session["Role"]) ? string.Empty : " AND UserId = @UserId";
             using (var connection = new SqlConnection(ConnectionString))
             using (var command = new SqlCommand(

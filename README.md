@@ -1,123 +1,85 @@
-# RetailPOS: Point of Sale and Inventory Management System
+# POS Inventory
 
-A web-based Point of Sale (POS) and Inventory Management System developed using ASP.NET Core MVC, C#, Entity Framework Core, and Microsoft SQL Server. RetailPOS is designed to help retail businesses manage products, track stock levels, process sales, and maintain transaction records through a centralized application.
-
----
-
-## Table of Contents
-
-- [1. Overview](#1-overview)
-- [2. Features](#2-features)
-- [3. Technology Stack](#3-technology-stack)
-- [4. System Architecture](#4-system-architecture)
-- [5. Application Pages](#5-application-pages)
-- [6. Database Design and ERD](#6-database-design-and-erd)
-- [7. Installation and Setup](#7-installation-and-setup)
-- [8. Configuration](#8-configuration)
-- [9. Project Structure](#9-project-structure)
-- [10. Security Considerations](#10-security-considerations)
-- [11. Project Summary](#11-project-summary)
+POS Inventory is a web-based point-of-sale and inventory management system built with ASP.NET Web Forms, C#, ADO.NET, and SQL Server LocalDB. It supports product and category management, staff roles, stock adjustments, checkout, and sales reporting.
 
 ---
 
-## 1. Overview
+## Contents
 
-RetailPOS provides a centralized platform for managing daily retail operations. It combines sales processing and inventory management to help businesses maintain accurate product records, monitor stock levels, and review sales activity.
+- [Overview and features](#1-overview-and-features)
+- [Technology and architecture](#2-technology-and-architecture)
+- [Application pages](#3-application-pages)
+- [Database design and ERD](#4-database-design-and-erd)
+- [Setup and database diagrams](#5-setup-and-database-diagrams)
+- [Project structure](#6-project-structure)
+- [Security and operational notes](#7-security-and-operational-notes)
 
-The system is intended for small and medium-sized retail businesses that need an organized way to manage their products, inventory, and transactions.
+---
 
-### Objectives
+## 1. Overview and Features
 
-- Simplify point-of-sale operations.
-- Manage products and categories in one place.
-- Track inventory levels and stock movements.
-- Record sales transactions and purchased items.
-- Provide access to sales and inventory information.
-- Control access to application features based on user permissions.
+The system helps a small retail business manage its product catalogue, current stock, point-of-sale transactions, and sales history in one application.
 
-### Intended Users
-
-| Role | Responsibility |
+| Role | Main capabilities |
 | --- | --- |
-| Administrators | Manage products, categories, users, and system settings. |
-| Cashiers | Process sales and access permitted transaction records. |
-| Store Managers | Monitor inventory and review sales performance. |
+| Admin | Manage staff accounts and roles; manage products, categories, inventory, and sales. |
+| Manager | Manage products, categories, and stock; review sales and dashboard reports. |
+| Cashier | Process sales and view only their own sales and receipts. |
 
-The available roles and permissions depend on the application's implementation.
+### Key functionality
 
----
-
-## 2. Features
-
-### Authentication and Access Control
-
-- User login and logout.
-- User account management.
-- Role-based access control, where configured.
-- Restricted access to administrative functions.
-
-### Product and Category Management
-
-- Create, view, update, and delete product records.
-- Organize products into categories.
-- Store product names, descriptions, prices, and stock quantities.
-- Search and filter product records.
-
-### Inventory Management
-
-- Monitor available stock quantities.
-- Record stock additions and adjustments.
-- Identify products with low stock levels.
-- Maintain stock movement records, where implemented.
-
-### Point of Sale
-
-- Search for products during checkout.
-- Add products to a sale.
-- Calculate item subtotals and transaction totals.
-- Record completed sales.
-- Update inventory after a successful transaction.
-
-### Sales Management
-
-- Maintain sales transaction records.
-- View sale details and purchased items.
-- Track transaction dates and responsible users.
-- Review sales history.
-
-### Dashboard and Reporting
-
-- Display sales and inventory summaries.
-- Review sales activity over a selected period.
-- Identify products with low stock levels.
-- Present relevant business information through a centralized dashboard.
-
-Only features implemented in the current version should be presented as completed functionality.
+- Add, edit, search, filter, activate, and deactivate products; inactive products are retained for historical records.
+- Create and manage categories; deletion is blocked while products reference a category.
+- Adjust stock with a reason and a recorded user, date, and before/after quantity.
+- Search for products, maintain a session-based cart, calculate discount, 16% tax, payment, and change, and complete a sale.
+- Save each sale, its items, and stock deductions in one database transaction.
+- View dashboard totals, seven-day sales, recent sales, filtered and sortable sales history, download filtered reports as CSV, inspect sale details, and print receipts.
+- Create accounts through administrator setup or the Admin-only user-management page; this is not public self-registration.
 
 ---
 
-## 3. Technology Stack
+## 2. Technology and Architecture
 
-| Technology | Purpose |
+| Technology | Use in this project |
 | --- | --- |
-| C# | Main application programming language |
-| ASP.NET Core MVC | Web application framework |
-| Razor Views | Server-rendered user interface |
-| HTML5 | Page structure |
-| CSS3 | Styling and layout |
-| JavaScript | Client-side interactions |
-| Bootstrap 5 | Responsive interface components, if used |
-| Entity Framework Core | Database access and object-relational mapping |
-| Microsoft SQL Server | Relational database management |
-| ASP.NET Core Identity | Authentication and user management, if configured |
-| Git and GitHub | Source control and collaboration |
-| Chart.js | Dashboard charts, if used |
+| C# and .NET Framework 4.7.2 | Application code and runtime target |
+| ASP.NET Web Forms | `.aspx` pages, master page, and code-behind request handling |
+| ADO.NET (`System.Data.SqlClient`) | Parameterized SQL queries and database transactions |
+| SQL Server LocalDB | Relational database stored in `App_Data\pos.mdf` |
+| HTML and CSS | Page markup and interface styling |
+
+The application uses Web Forms pages for the UI, code-behind files for page workflows, shared helpers/repositories in `DatabaseServices.cs` and `SalesHelper.cs`, and SQL Server tables for persistence. It does not use ASP.NET Core MVC, Entity Framework, Razor, or ASP.NET Identity.
+
+```mermaid
+flowchart LR
+    User --> WebForms[ASP.NET Web Forms pages]
+    WebForms --> CodeBehind[C# code-behind]
+    CodeBehind --> Helpers[Auth and data repositories]
+    Helpers --> ADO[ADO.NET parameterized SQL]
+    ADO --> DB[(SQL Server LocalDB)]
+```
 
 ---
 
-## 4. System Architecture
+## 3. Application Pages
 
-RetailPOS follows a layered MVC architecture that separates the user interface, request handling, application logic, database access, and data storage.
+| Page | Purpose |
+| --- | --- |
+| `Login.aspx`, `Logout.aspx` | Sign in and end the current session. |
+| `AdminSetup.aspx`, `Users.aspx` | Create the first local administrator and manage staff accounts. |
+| `Dashboard.aspx` | Show sales totals, product/stock totals, the seven-day overview, and recent sales. |
+| `Products.aspx`, `ProductCreate.aspx`, `ProductEdit.aspx`, `ProductDetails.aspx` | Search and manage the product catalogue. |
+| `Categories.aspx` | Add, edit, activate/deactivate, or safely delete categories. |
+| `Inventory.aspx`, `StockAdjust.aspx` | Review stock and record auditable adjustments. |
+| `POSCheckout.aspx` | Build a cart, calculate the sale, accept payment, and update inventory. |
+| `Sales.aspx`, `SaleDetails.aspx`, `Receipt.aspx` | Filter and sort sales, download report data as CSV, inspect items, and print receipts. |
+| `AccessDenied.aspx` | Explain when an authenticated user lacks the required role. |
+
+---
+
+### Web Forms Request Flow
+
+A request is handled by an ASP.NET Web Forms page, its C# code-behind, shared helpers, and parameterized ADO.NET operations.
 
 ### Architecture Diagram
 
@@ -127,24 +89,24 @@ flowchart TD
     U["Users: Admin, Cashier, Manager"]
 
     subgraph PRESENTATION["Presentation Layer"]
-        V["Razor Views"]
-        UI["HTML, CSS, JavaScript"]
+        V["ASP.NET Web Forms pages"]
+        UI["HTML and CSS"]
     end
 
     subgraph APPLICATION["Application Layer"]
-        R["ASP.NET Core Routing"]
-        C["MVC Controllers"]
-        AUTH["Authentication and Authorization"]
-        S["Business Logic and Validation"]
+        R["Web Forms page events"]
+        C["C# code-behind"]
+        AUTH["Session and role checks"]
+        S["Business rules and validation"]
     end
 
     subgraph DATA["Data Access Layer"]
-        CTX["ApplicationDbContext"]
-        EF["Entity Framework Core"]
+        CTX["Shared data helpers"]
+        EF["ADO.NET SqlClient"]
     end
 
-    DB[("Microsoft SQL Server")]
-    ID["ASP.NET Core Identity"]
+    DB[("SQL Server LocalDB")]
+    ID["Custom Users table"]
 
     U --> V
     V <--> UI
@@ -162,14 +124,12 @@ flowchart TD
 
 | Component | Responsibility |
 | --- | --- |
-| Presentation Layer | Displays pages, forms, tables, and feedback |
-| MVC Controllers | Receive requests and coordinate application operations |
-| Authentication and Authorization | Verify users and enforce access permissions |
-| Business Logic | Applies sales, inventory, and validation rules |
-| ApplicationDbContext | Defines database entities and coordinates database operations |
-| Entity Framework Core | Maps application entities to database records |
-| SQL Server | Stores product, category, sales, and inventory information |
-| ASP.NET Core Identity | Manages user accounts and roles when configured |
+| ASP.NET Web Forms pages | Render the user interface and collect input |
+| C# code-behind | Handle page events and coordinate workflows |
+| Auth helper | Enforce login and role checks on protected pages |
+| Data repositories | Apply product and inventory rules and access SQL Server |
+| ADO.NET SqlClient | Execute parameterized queries and transactions |
+| SQL Server LocalDB | Store users, products, categories, sales, and stock movements |
 
 ### Request Lifecycle
 
@@ -177,367 +137,184 @@ flowchart TD
 %%{init: {"theme": "neutral", "themeVariables": {"background": "#ffffff", "primaryColor": "#ffffff", "primaryTextColor": "#000000", "primaryBorderColor": "#000000", "secondaryColor": "#ffffff", "secondaryTextColor": "#000000", "secondaryBorderColor": "#000000", "tertiaryColor": "#ffffff", "tertiaryTextColor": "#000000", "tertiaryBorderColor": "#000000", "lineColor": "#000000", "textColor": "#000000", "mainBkg": "#ffffff", "nodeBkg": "#ffffff", "nodeBorder": "#000000", "nodeTextColor": "#000000", "clusterBkg": "#ffffff", "clusterBorder": "#000000", "edgeLabelBackground": "#ffffff", "titleColor": "#000000"}}}%%
 sequenceDiagram
     actor User
-    participant View as Razor View
-    participant Router as ASP.NET Core Routing
-    participant Controller as MVC Controller
-    participant Auth as Authentication / Authorization
-    participant Logic as Business Logic
-    participant DbContext as ApplicationDbContext
-    participant Db as SQL Server
+    participant View as Web Forms page
+    participant Event as Page event
+    participant Code as C# code-behind
+    participant Auth as Session / role checks
+    participant Logic as Business rules
+    participant Data as ADO.NET helper
+    participant Db as SQL Server LocalDB
 
-    User->>View: Perform an action in the browser
-    View->>Router: Submit form or follow link
-    Router->>Controller: Route to matching action
-    Controller->>Auth: Verify identity and permissions
-    Auth-->>Controller: Authorized or denied
-    Controller->>Logic: Execute operation
-    Logic->>DbContext: Query or persist data
-    DbContext->>Db: Execute generated SQL
-    Db-->>DbContext: Result set
-    DbContext-->>Logic: Tracked entities
-    Logic-->>Controller: Validated result
-    Controller-->>View: Model plus view name
-    View-->>User: Rendered response
+    User->>View: Submit a form or select an action
+    View->>Event: Raise a Web Forms event
+    Event->>Code: Run the page handler
+    Code->>Auth: Check session and role
+    Auth-->>Code: Allow or redirect
+    Code->>Logic: Validate the requested operation
+    Logic->>Data: Execute parameterized SQL
+    Data->>Db: Read or write records
+    Db-->>Data: Query result or completion
+    Data-->>Logic: Return data or save result
+    Logic-->>Code: Complete the workflow
+    Code-->>View: Bind results or show feedback
+    View-->>User: Render the response
 ```
 
-A typical request begins when a user performs an action through the interface. ASP.NET Core routes the request to the appropriate controller. The application validates the operation, executes the required business logic, accesses the database through Entity Framework Core, and returns the appropriate view or response.
+A typical request begins with a Web Forms postback. The page handler validates the input, calls shared business or data-access helpers, and binds results or feedback back to the page.
 
 ---
 
-## 5. Application Pages
 
-The following table provides a suggested page structure. Update the routes to match the controllers and views in the actual project.
 
-| Page | Example Route | Purpose |
-| --- | --- | --- |
-| Login | `/Account/Login` | Authenticate users |
-| Dashboard | `/Dashboard/Index` | Display sales and inventory summaries |
-| Products | `/Products/Index` | View and manage products |
-| Create Product | `/Products/Create` | Add a new product |
-| Categories | `/Categories/Index` | Manage product categories |
-| Point of Sale | `/Sales/Create` | Create and process sales |
-| Sales History | `/Sales/Index` | Review recorded transactions |
-| Sale Details | `/Sales/Details/{id}` | View individual sale information |
-| Inventory | `/Inventory/Index` | View stock quantities and movements |
-| User Management | `/Users/Index` | Manage user accounts, if implemented |
+## 4. Database Design and ERD
 
----
-
-## 6. Database Design and ERD
-
-RetailPOS uses a relational database to organize product information, inventory records, sales transactions, and user accounts.
-
-The following ERD represents a proposed database design. The entity names, fields, and relationships should be updated to match the actual Entity Framework Core models and database migrations.
+The ERD below was checked against the project's LocalDB schema. The foreign keys in the database enforce the relationships shown; each parent may have zero or many child records.
 
 ### Entity Relationship Diagram
 
 ```mermaid
 %%{init: {"theme": "neutral", "themeVariables": {"background": "#ffffff", "primaryColor": "#ffffff", "primaryTextColor": "#000000", "primaryBorderColor": "#000000", "secondaryColor": "#ffffff", "secondaryTextColor": "#000000", "secondaryBorderColor": "#000000", "tertiaryColor": "#ffffff", "tertiaryTextColor": "#000000", "tertiaryBorderColor": "#000000", "lineColor": "#000000", "textColor": "#000000", "mainBkg": "#ffffff", "nodeBkg": "#ffffff", "nodeBorder": "#000000", "nodeTextColor": "#000000", "clusterBkg": "#ffffff", "clusterBorder": "#000000", "edgeLabelBackground": "#ffffff", "titleColor": "#000000"}}}%%
 erDiagram
-    CATEGORIES ||--o{ PRODUCTS : contains
-    PRODUCTS ||--o{ SALE_ITEMS : included_in
-    SALES ||--|{ SALE_ITEMS : contains
-    ASP_NET_USERS ||--o{ SALES : processes
-    PRODUCTS ||--o{ STOCK_MOVEMENTS : has
-    ASP_NET_USERS ||--o{ STOCK_MOVEMENTS : records
+    CATEGORIES ||--o{ PRODUCTS : classifies
+    USERS ||--o{ SALES : processes
+    SALES ||--o{ SALE_ITEMS : contains
+    PRODUCTS ||--o{ SALE_ITEMS : appears_in
+    PRODUCTS ||--o{ STOCK_MOVEMENTS : tracks
+    USERS ||--o{ STOCK_MOVEMENTS : records
 
     CATEGORIES {
         int CategoryId PK
-        string Name
-        string Description
+        varchar Name
+        varchar Description
+        bit IsActive
+        datetime CreatedAt
     }
-
     PRODUCTS {
         int ProductId PK
         int CategoryId FK
-        string Name
-        string SKU
+        varchar SKU
+        varchar Name
+        varchar Description
         decimal UnitPrice
         int QuantityInStock
+        bit IsActive
+        datetime CreatedAt
+        datetime UpdatedAt
     }
-
+    USERS {
+        int UserId PK
+        varchar FullName
+        varchar Username
+        varchar Email
+        text Password
+        varchar Role
+        bit IsActive
+        datetime CreatedAt
+    }
     SALES {
         int SaleId PK
-        string UserId FK
+        int UserId FK
         datetime SaleDate
         decimal TotalAmount
-        string PaymentMethod
+        varchar PaymentMethod
+        decimal AmountPaid
+        decimal ChangeDue
     }
-
     SALE_ITEMS {
         int SaleItemId PK
         int SaleId FK
         int ProductId FK
         int Quantity
         decimal UnitPrice
-        decimal Subtotal
+        decimal Total
     }
-
     STOCK_MOVEMENTS {
         int StockMovementId PK
         int ProductId FK
-        string UserId FK
-        string MovementType
-        int Quantity
-        datetime MovementDate
-    }
-
-    ASP_NET_USERS {
-        string Id PK
-        string UserName
-        string Email
+        int UserId FK
+        int QuantityChange
+        int OldQuantity
+        int NewQuantity
+        varchar Reason
+        datetime AdjustedAt
     }
 ```
 
 ### Relationship Summary
 
-| Parent Entity | Child Entity | Cardinality | Relationship |
+| Parent Table | Child Table | Cardinality | Foreign key |
 | --- | --- | --- | --- |
-| Categories | Products | 1 to 0..many | One category contains many products |
-| Sales | SaleItems | 1 to 1..many | One sale contains one or more sale items |
-| Products | SaleItems | 1 to 0..many | One product appears in many sale items |
-| Users | Sales | 1 to 0..many | One user processes many sales |
-| Products | StockMovements | 1 to 0..many | One product has many stock movements |
-| Users | StockMovements | 1 to 0..many | One user records many stock movements |
+| Categories | Products | 1 to 0..many | `Products.CategoryId` |
+| Users | Sales | 1 to 0..many | `Sales.UserId` |
+| Sales | SaleItems | 1 to 0..many | `SaleItems.SaleId` |
+| Products | SaleItems | 1 to 0..many | `SaleItems.ProductId` |
+| Products | StockMovements | 1 to 0..many | `StockMovements.ProductId` |
+| Users | StockMovements | 1 to 0..many | `StockMovements.UserId` |
 
-### Database Tables
-
-#### Categories
-
-Stores information about product categories.
-
-| Field | Suggested Type | Description |
-| --- | --- | --- |
-| `CategoryId` | `int` | Primary key |
-| `Name` | `nvarchar` | Category name |
-| `Description` | `nvarchar` | Optional category description |
-
-#### Products
-
-Stores product details and current stock quantities.
-
-| Field | Suggested Type | Description |
-| --- | --- | --- |
-| `ProductId` | `int` | Primary key |
-| `CategoryId` | `int` | Foreign key referencing `Categories` |
-| `Name` | `nvarchar` | Product name |
-| `SKU` | `nvarchar` | Product stock-keeping identifier |
-| `UnitPrice` | `decimal` | Selling price per unit |
-| `QuantityInStock` | `int` | Current available quantity |
-
-#### Sales
-
-Stores the main information for each sale.
-
-| Field | Suggested Type | Description |
-| --- | --- | --- |
-| `SaleId` | `int` | Primary key |
-| `UserId` | `nvarchar` | User who processed the sale, if tracked |
-| `SaleDate` | `datetime` | Date and time of the transaction |
-| `TotalAmount` | `decimal` | Total sale amount |
-| `PaymentMethod` | `nvarchar` | Payment method, if recorded |
-
-#### SaleItems
-
-Stores the individual products included in a sale.
-
-| Field | Suggested Type | Description |
-| --- | --- | --- |
-| `SaleItemId` | `int` | Primary key |
-| `SaleId` | `int` | Foreign key referencing `Sales` |
-| `ProductId` | `int` | Foreign key referencing `Products` |
-| `Quantity` | `int` | Number of units sold |
-| `UnitPrice` | `decimal` | Unit price at the time of sale |
-| `Subtotal` | `decimal` | Quantity multiplied by unit price |
-
-#### StockMovements
-
-Stores inventory changes when stock movement tracking is implemented.
-
-| Field | Suggested Type | Description |
-| --- | --- | --- |
-| `StockMovementId` | `int` | Primary key |
-| `ProductId` | `int` | Foreign key referencing `Products` |
-| `UserId` | `nvarchar` | User responsible for the movement, if tracked |
-| `MovementType` | `nvarchar` | Type of movement, such as stock-in or adjustment |
-| `Quantity` | `int` | Quantity affected |
-| `MovementDate` | `datetime` | Date and time of the movement |
-
-#### ASP.NET Core Identity
-
-When ASP.NET Core Identity is configured, it manages authentication and user data through tables such as `AspNetUsers`, `AspNetRoles`, and related Identity tables.
-
-### Database Relationships
-
-- One category can contain multiple products.
-- A product can appear in multiple sale items.
-- A sale contains one or more sale items.
-- A user can process multiple sales when transactions are associated with user accounts.
-- A product can have multiple stock movement records.
-- A user can record multiple stock movements when inventory activities are linked to user accounts.
+All primary keys are integer keys assigned by the application, not SQL identity columns. Product SKU, category name, username, and email duplicates are checked in application logic; the database does not currently declare unique constraints for those values.
 
 ### Data Integrity Rules
 
-- Every sale item must reference a valid sale and product.
-- Product prices and quantities must be validated before a transaction is committed.
-- Sale creation and stock deduction should occur within a database transaction.
-- Failed database operations should not leave a partially completed sale.
-- Stock quantities should not become negative unless the business explicitly permits it.
-- Historical sale prices should be preserved so that changes to current product prices do not affect previous transactions.
+- Foreign keys prevent sales, sale items, and stock movements from referencing missing parent records.
+- `StockMovements` has check constraints requiring a non-zero quantity change and a non-negative new quantity.
+- Checkout writes the sale header, sale items, and stock deductions in one transaction; failed stock checks roll back the transaction.
+- Product and user uniqueness checks are currently application-level rather than database unique constraints.
 
 ---
 
-## 7. Installation and Setup
+## 5. Setup and Database Diagrams
 
 ### Prerequisites
 
-Install the following tools before running the application:
+- Visual Studio with ASP.NET and web development support.
+- SQL Server LocalDB (installed with Visual Studio workloads in many setups).
+- SQL Server Management Studio, if you want to generate a visual database diagram.
 
-- .NET SDK compatible with the project.
-- Microsoft SQL Server.
-- SQL Server Management Studio or another database management tool, if needed.
-- Git.
-- Visual Studio or Visual Studio Code with the appropriate C# tooling.
+### Run the application
 
-Verify your .NET installation:
+1. Open `POSInventorySystem.slnx` in Visual Studio and allow NuGet packages to restore.
+2. Confirm that `Web.config` points to the database file in `App_Data`.
+3. Run the project with IIS Express. This Web Forms application uses LocalDB and does not require EF migrations or `dotnet run`.
+4. From the local machine, open `AdminSetup.aspx` once to create the first administrator, then sign in and create staff accounts.
+5. For a fresh database, run `Database/StockMovements.sql` once. Run `Database/SampleData.sql` only when demo records are needed and an active admin exists.
 
-```bash
-dotnet --info
-```
+### Generate a diagram in SQL Server Management Studio
 
-### Step 1: Clone the Repository
+1. Connect to `(localdb)\MSSQLLocalDB` using Windows Authentication.
+2. Find the database attached from `App_Data` in Object Explorer and expand it.
+3. Right-click **Database Diagrams**, choose **New Database Diagram**, then add `Categories`, `Products`, `Users`, `Sales`, `SaleItems`, and `StockMovements`.
+4. The diagram shows declared foreign-key relationships; save it from the diagram window for the presentation.
 
-Replace the example URL with the actual repository URL.
+The Mermaid ERD above is a portable diagram based on the same inspected LocalDB schema. If SSMS prompts to install diagram support objects, accept only if you are comfortable changing the local database.
 
-```bash
-git clone https://github.com/your-username/RetailPOS.git
-cd RetailPOS
-```
 
-### Step 2: Restore Dependencies
-
-Run the command from the directory containing the project or solution file.
-
-```bash
-dotnet restore
-```
-
-### Step 3: Configure the Database
-
-Create a SQL Server database for RetailPOS and configure its connection string as described in the [Configuration](#8-configuration) section.
-
-### Step 4: Apply Database Migrations
-
-If the project uses Entity Framework Core migrations, install the EF Core command-line tool if necessary.
-
-```bash
-dotnet tool install --global dotnet-ef
-```
-
-If the tool is already installed, update it when required.
-
-```bash
-dotnet tool update --global dotnet-ef
-```
-
-Run the following command from the directory containing the relevant project file:
-
-```bash
-dotnet ef database update
-```
-
-If the solution separates the data access project from the startup project, specify the correct paths:
-
-```bash
-dotnet ef database update \
-  --project path/to/DataProject.csproj \
-  --startup-project path/to/WebProject.csproj
-```
-
-Replace the example paths with the actual project locations. If migrations have not been created, create an initial migration before updating the database.
-
-### Step 5: Run the Application
-
-```bash
-dotnet run
-```
-
-Open the local HTTP or HTTPS address displayed in the terminal. The address depends on the project's launch settings.
-
-### Step 6: Sign In
-
-Use an account created through the application's registration, administrative setup, or database seeding process. A default administrator account should only be used if one has been deliberately configured.
 
 ### Setup Flow
 
 ```mermaid
 %%{init: {"theme": "neutral", "themeVariables": {"background": "#ffffff", "primaryColor": "#ffffff", "primaryTextColor": "#000000", "primaryBorderColor": "#000000", "secondaryColor": "#ffffff", "secondaryTextColor": "#000000", "secondaryBorderColor": "#000000", "tertiaryColor": "#ffffff", "tertiaryTextColor": "#000000", "tertiaryBorderColor": "#000000", "lineColor": "#000000", "textColor": "#000000", "mainBkg": "#ffffff", "nodeBkg": "#ffffff", "nodeBorder": "#000000", "nodeTextColor": "#000000", "clusterBkg": "#ffffff", "clusterBorder": "#000000", "edgeLabelBackground": "#ffffff", "titleColor": "#000000"}}}%%
 flowchart LR
-    A["Clone repository"] --> B["dotnet restore"]
-    B --> C["Configure connection string"]
-    C --> D["dotnet ef database update"]
-    D --> E["dotnet run"]
-    E --> F["Open local URL"]
-    F --> G["Sign in"]
+    A["Open solution in Visual Studio"] --> B["Restore NuGet packages"]
+    B --> C["Run with IIS Express"]
+    C --> D["Create first admin via AdminSetup.aspx"]
+    D --> E["Sign in"]
 ```
 
 ---
 
-## 8. Configuration
+## 6. Database Configuration
 
-### Database Connection String
+### Database Connection
 
-Configure the SQL Server connection string through .NET configuration or User Secrets during development.
-
-The `appsettings.json` file can contain the following structure:
-
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": ""
-  }
-}
-```
-
-Keep connection strings containing credentials out of source control.
-
-For local development, initialize User Secrets from the web project directory:
-
-```bash
-dotnet user-secrets init
-```
-
-Set the connection string:
-
-```bash
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=YOUR_SERVER;Database=RetailPOS;Trusted_Connection=True;TrustServerCertificate=True;"
-```
-
-Adjust the connection string to match your SQL Server configuration. For SQL Server authentication, use the appropriate authentication parameters and store credentials securely.
+`Web.config` defines the `POSInventory` connection string. It attaches `App_Data\pos.mdf` to `(LocalDB)\MSSQLLocalDB` with Windows integrated security. Keep production database files and credentials out of source control, and use an appropriately secured SQL Server configuration for deployment.
 
 ### Environment Settings
 
-ASP.NET Core supports environment-specific configuration files, including:
+This ASP.NET Web Forms project reads its connection string from `Web.config`; it does not use ASP.NET Core environment-specific `appsettings` files. Do not commit production credentials or database files to source control.
 
-- `appsettings.json`
-- `appsettings.Development.json`
-- `appsettings.Production.json`
+### User Roles
 
-Avoid committing passwords, API keys, production connection strings, or other secrets to Git.
-
-### Identity and User Roles
-
-If the application uses ASP.NET Core Identity, configure its services, database context, and authorization policies according to the project implementation.
-
-Suggested roles include:
-
-| Role | Example Permissions |
-| --- | --- |
-| Administrator | Manage users, products, categories, and system settings |
-| Cashier | Process sales and access permitted transaction records |
-| Store Manager | Review inventory and sales information |
-
-These roles are examples. Permissions must be configured and enforced by the application.
+The application stores users in its custom `Users` table and checks roles in page code. Admin users manage users, products, and categories; Managers can access management and reporting features; Cashiers process sales and view permitted transaction data.
 
 ### Database Initialization
 
@@ -547,138 +324,66 @@ After signing in as an administrator, open **Users** to create staff accounts, a
 
 Run `Database/StockMovements.sql` once against the configured database to enable stock-adjustment history. The script only creates the missing table and index.
 
-If the application uses database seeding, ensure that:
-
-- Required roles are created before users are assigned to them.
-- Initial administrator accounts are configured securely.
-- Initial product and category records are intentional.
-- Seeding operations handle existing records correctly when run more than once.
-
 ---
 
-## 9. Project Structure
+## 7. Project Structure
 
-The following is a suggested ASP.NET Core MVC project structure. Update it to match the actual folders and files in your repository.
+The project uses ASP.NET Web Forms pages with C# code-behind files:
 
-```text
-RetailPOS/
-├── Controllers/
-│   ├── HomeController.cs
-│   ├── DashboardController.cs
-│   ├── ProductsController.cs
-│   ├── CategoriesController.cs
-│   ├── SalesController.cs
-│   └── InventoryController.cs
-│
-├── Models/
-│   ├── Product.cs
-│   ├── Category.cs
-│   ├── Sale.cs
-│   ├── SaleItem.cs
-│   └── StockMovement.cs
-│
-├── Data/
-│   ├── ApplicationDbContext.cs
-│   └── Migrations/
-│
-├── Services/
-│   ├── ProductService.cs
-│   ├── SalesService.cs
-│   └── InventoryService.cs
-│
-├── ViewModels/
-│   ├── ProductViewModel.cs
-│   └── SaleViewModel.cs
-│
-├── Views/
-│   ├── Home/
-│   ├── Dashboard/
-│   ├── Products/
-│   ├── Categories/
-│   ├── Sales/
-│   ├── Inventory/
-│   └── Shared/
-│
-├── wwwroot/
-│   ├── css/
-│   ├── js/
-│   ├── images/
-│   └── lib/
-│
-├── Properties/
-│   └── launchSettings.json
-│
-├── appsettings.json
-├── appsettings.Development.json
-├── Program.cs
-├── RetailPOS.csproj
-└── README.md
-```
-
-### Main Directories and Files
-
-| Directory or File | Responsibility |
+| Files or folder | Responsibility |
 | --- | --- |
-| `Controllers/` | Handles HTTP requests and coordinates application actions |
-| `Models/` | Defines domain entities and data models |
-| `Data/` | Contains the database context and Entity Framework Core migrations |
-| `Services/` | Contains reusable business logic, if a service layer is used |
-| `ViewModels/` | Defines data structures prepared for application views |
-| `Views/` | Contains Razor templates for application pages |
-| `wwwroot/` | Stores static assets such as CSS, JavaScript, and images |
-| `Program.cs` | Configures application services, middleware, and startup |
-| `appsettings.json` | Stores non-secret application configuration |
-| `RetailPOS.csproj` | Defines the project framework and package references |
+| `*.aspx` and `*.aspx.cs` | Page markup and server-side event workflows |
+| `*.aspx.designer.cs` | Web Forms control declarations |
+| `DatabaseServices.cs`, `SalesHelper.cs`, `PasswordHasher.cs` | Shared database, role, and password helpers |
+| `Database/` | SQL scripts for sample data and stock-movement support |
+| `App_Data/` | Local SQL Server database file |
+| `Content/Site.css` | Shared page and responsive styles |
+| `Web.config` | .NET Framework settings and LocalDB connection string |
+| `POSInventorySystem.csproj` | Project references, build settings, and content files |
 
 ---
 
-## 10. Security Considerations
+## 8. Security Considerations
 
-Security is important because RetailPOS handles user accounts, sales transactions, and inventory records.
+Security matters because POS Inventory handles user accounts, sales transactions, and inventory records.
 
 ### Authentication and Authorization
 
-- Use a supported authentication mechanism such as ASP.NET Core Identity.
-- Require authentication for protected application areas.
-- Apply role-based or policy-based authorization to sensitive operations.
-- Verify permissions on the server for every protected request.
-- Restrict administrative functions to authorized users.
+- Authentication uses the application's custom `Users` table and session state.
+- Protected pages call shared login and role checks on the server.
+- Restrict user, product, and category administration to permitted roles.
+- Keep the initial administrator setup page unavailable after the first account is created.
 
 ### Input Validation
 
-- Validate user input on the server.
-- Apply model validation and business rules.
-- Validate product prices, quantities, identifiers, and transaction data.
-- Use Razor's default output encoding and avoid rendering untrusted content as raw HTML.
+- Validate user input on the server as well as in browser controls.
+- Apply business rules to prices, quantities, identifiers, and checkout totals.
+- Encode user-visible text and avoid rendering untrusted input as raw HTML.
+- Show a safe message to users instead of exposing database exception details.
 
 ### Database Security
 
-- Use Entity Framework Core or parameterized database operations instead of concatenating untrusted input into SQL queries.
-- Apply least-privilege permissions to the application's database account.
-- Protect connection strings and credentials.
-- Back up the database and periodically verify that backups can be restored.
+- Use parameterized `System.Data.SqlClient` commands for user-supplied values.
+- Restrict database file and server access to authorized users.
+- Protect connection strings and credentials, and back up the database regularly.
 
 ### Sales and Inventory Integrity
 
 - Perform sale creation, sale item insertion, and stock deductions within a consistent database transaction.
 - Check stock availability before completing a sale.
-- Prevent duplicate transaction processing when requests are repeated.
 - Maintain transaction and stock movement records where required.
 
 ### Web Application Security
 
-- Use HTTPS in deployed environments.
-- Preserve anti-forgery protection for applicable state-changing MVC form submissions.
-- Keep the .NET runtime and NuGet dependencies updated.
-- Configure cookies and session settings securely.
-- Avoid exposing detailed exception messages to users in production.
-- Restrict access to logs and avoid recording passwords, tokens, or other secrets.
+- Use HTTPS in deployed environments and configure session settings securely.
+- Keep the .NET Framework and NuGet dependencies updated.
+- Avoid exposing detailed exception messages or recording passwords and other secrets.
+- Review Web Forms event validation and server-side authorization on state-changing actions.
 
 ### Deployment Security
 
-- Store production secrets in environment variables or a suitable secret-management service.
-- Use production-specific configuration.
-- Disable development diagnostics in production.
+- Protect production connection strings and database files.
+- Set `debug="false"` in `Web.config` for deployment; the current local configuration has debugging enabled.
 - Restrict database access and keep server software updated.
 
 ### Security Layers
@@ -686,27 +391,20 @@ Security is important because RetailPOS handles user accounts, sales transaction
 ```mermaid
 %%{init: {"theme": "neutral", "themeVariables": {"background": "#ffffff", "primaryColor": "#ffffff", "primaryTextColor": "#000000", "primaryBorderColor": "#000000", "secondaryColor": "#ffffff", "secondaryTextColor": "#000000", "secondaryBorderColor": "#000000", "tertiaryColor": "#ffffff", "tertiaryTextColor": "#000000", "tertiaryBorderColor": "#000000", "lineColor": "#000000", "textColor": "#000000", "mainBkg": "#ffffff", "nodeBkg": "#ffffff", "nodeBorder": "#000000", "nodeTextColor": "#000000", "clusterBkg": "#ffffff", "clusterBorder": "#000000", "edgeLabelBackground": "#ffffff", "titleColor": "#000000"}}}%%
 flowchart TD
-    REQ["Incoming Request"] --> TLS["HTTPS / TLS"]
-    TLS --> AUTHN{"Authenticated?"}
-    AUTHN -- No --> DENY["Reject: 401 / 302 to Login"]
-    AUTHN -- Yes --> AUTHZ{"Authorized for Role or Policy?"}
-    AUTHZ -- No --> DENY2["Reject: 403 Forbidden"]
-    AUTHZ -- Yes --> CSRF{"Anti-forgery Token Valid?"}
-    CSRF -- No --> DENY3["Reject: 400 Bad Request"]
-    CSRF -- Yes --> MODEL["Model and Business Validation"]
-    MODEL -- Invalid --> ERR["Return Validation Errors"]
-    MODEL -- Valid --> DATA["EF Core Parameterized Queries"]
-    DATA --> TX["Database Transaction: Sale plus Stock Update"]
+    REQ["Web Forms request"] --> AUTHN{"Signed in and role allowed?"}
+    AUTHN -- No --> DENY["Redirect or deny access"]
+    AUTHN -- Yes --> MODEL["Server-side validation"]
+    MODEL -- Invalid --> ERR["Show validation feedback"]
+    MODEL -- Valid --> DATA["ADO.NET parameterized SQL"]
+    DATA --> TX["Sale and stock transaction"]
     TX --> OK["Commit or Rollback"]
-    OK --> RESP["Return View with Safe Output Encoding"]
+    OK --> RESP["Render page with safe feedback"]
 ```
 
 ---
 
-## 11. Project Summary
+## 9. Project Summary
 
-RetailPOS provides a foundation for managing retail sales and inventory through an ASP.NET Core MVC application. Its architecture separates the presentation layer, request handling, business logic, and database persistence to support maintainability and future development.
+POS Inventory is an ASP.NET Web Forms application for managing products, stock, users, and point-of-sale transactions. It uses C# code-behind, ADO.NET, and SQL Server LocalDB to support checkout, stock tracking, and sales reporting.
 
-Before publishing this README, verify that the documented .NET version, controllers, models, routes, database relationships, and installation commands match the actual project.
-
-> RetailPOS: Simplifying sales and inventory management through a centralized digital solution.
+> POS Inventory: Manage sales and stock in one place.

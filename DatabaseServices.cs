@@ -40,6 +40,7 @@ namespace POSInventorySystem.Helpers
             }
         }
 
+        // Enforce role checks on the server even when a page control is hidden in the UI.
         public static void RequireRole(Page page, params string[] roles)
         {
             RequireLogin(page);
@@ -94,6 +95,7 @@ namespace POSInventorySystem.DataAccess
             }
         }
 
+        // Apply the product-list filters and return a stock-status label for display.
         public static DataTable Search(string search, int? categoryId, bool includeInactive)
         {
             const string sql =
@@ -130,6 +132,7 @@ namespace POSInventorySystem.DataAccess
             return products.Rows.Count == 0 ? null : products.Rows[0];
         }
 
+        // Validate field limits and database-backed category/SKU rules before a product is saved.
         public static List<string> Validate(ProductInput input, int? productId)
         {
             var errors = new List<string>();
@@ -175,6 +178,7 @@ namespace POSInventorySystem.DataAccess
                 connection.Open();
                 using (SqlTransaction transaction = connection.BeginTransaction(IsolationLevel.Serializable))
                 {
+                    // Recheck SKU uniqueness and allocate the key under the same transaction to avoid concurrent duplicates.
                     EnsureSkuAvailable(connection, transaction, input.Sku, null);
                     int productId = NextId(connection, transaction, "dbo.Products", "ProductId");
                     using (var command = new SqlCommand(
@@ -247,6 +251,7 @@ namespace POSInventorySystem.DataAccess
             return table;
         }
 
+        // These tables may use manually assigned keys; the transaction lock keeps concurrent allocations distinct.
         private static int NextId(SqlConnection connection, SqlTransaction transaction, string table, string column)
         {
             using (var command = new SqlCommand(
@@ -328,6 +333,7 @@ namespace POSInventorySystem.DataAccess
                 connection.Open();
                 using (SqlTransaction transaction = connection.BeginTransaction(IsolationLevel.Serializable))
                 {
+                    // Lock the product while calculating its new quantity, then write the stock change and audit row atomically.
                     int oldQuantity;
                     using (var command = new SqlCommand(
                         "SELECT QuantityInStock FROM dbo.Products WITH (UPDLOCK, HOLDLOCK) WHERE ProductId = @ProductId",

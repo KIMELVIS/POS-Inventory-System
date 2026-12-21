@@ -7,7 +7,7 @@ using System.Web.UI.WebControls;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
-
+using System.Globalization;
 
 namespace POSInventorySystem
 {
@@ -16,7 +16,7 @@ namespace POSInventorySystem
         string cs = ConfigurationManager.ConnectionStrings["POSInventory"].ConnectionString;
         const decimal TaxRate = 0.16m;   // 16%
 
-        
+        // The cart lives in Session across postbacks; Subtotal is a calculated DataTable column.
         DataTable Cart
         {
             get
@@ -50,7 +50,7 @@ namespace POSInventorySystem
         void ShowError(string msg)
         {
             lblMessage.ForeColor = System.Drawing.Color.Red;
-            lblMessage.Text = msg;
+            lblMessage.Text = HttpUtility.HtmlEncode(msg);
         }
 
         // product search
@@ -147,11 +147,10 @@ namespace POSInventorySystem
             BindCart();
         }
 
-        //  totals
-        decimal ParseMoney(string s)
+        // Parse currency using the current culture so invalid input is not silently treated as zero.
+        bool TryParseMoney(string value, out decimal amount)
         {
-            decimal v;
-            return decimal.TryParse(s, out v) && v > 0 ? v : 0m;
+            return decimal.TryParse(value, NumberStyles.Number, CultureInfo.CurrentCulture, out amount);
         }
 
         decimal CartSubtotal()
@@ -165,16 +164,32 @@ namespace POSInventorySystem
             gvCart.DataSource = Cart;
             gvCart.DataBind();
 
+            // Discount is capped at the subtotal; tax is charged on the remainder and rounded to cents.
             decimal sub = CartSubtotal();
-            decimal discount = Math.Min(ParseMoney(txtDiscount.Text), sub);
-            decimal tax = Math.Round((sub - discount) * TaxRate, 2);
-            decimal total = sub - discount + tax;
-            decimal paid = ParseMoney(txtAmountPaid.Text);
+            decimal discount = 0m;
+            decimal paid = 0m;
+            bool discountValid = string.IsNullOrWhiteSpace(txtDiscount.Text) || TryParseMoney(txtDiscount.Text.Trim(), out discount);
+            bool paidValid = string.IsNullOrWhiteSpace(txtAmountPaid.Text) || TryParseMoney(txtAmountPaid.Text.Trim(), out paid);
+
+            if (!discountValid || discount < 0) discount = 0m;
+            if (!paidValid || paid < 0) paid = 0m;
+            decimal appliedDiscount = Math.Min(discount, sub);
+            decimal tax = Math.Round((sub - appliedDiscount) * TaxRate, 2);
+            decimal total = sub - appliedDiscount + tax;
 
             lblSubtotal.Text = sub.ToString("N2");
             lblTax.Text = tax.ToString("N2");
             lblTotal.Text = total.ToString("N2");
             lblChange.Text = paid >= total ? (paid - total).ToString("N2") : "0.00";
+
+            if (!discountValid || discount < 0)
+                ShowError("Enter a valid discount amount of zero or more.");
+            else if (discount > sub)
+                ShowError("Discount cannot exceed the cart subtotal.");
+            else if (!paidValid || paid < 0)
+                ShowError("Enter a valid amount paid of zero or more.");
+            else
+                lblMessage.Text = string.Empty;
         }
 
         protected void txtDiscount_TextChanged(object sender, EventArgs e) { BindCart(); }
@@ -182,6 +197,7 @@ namespace POSInventorySystem
 
         //  complete the sale (one database transaction) 
         
+        // Support both identity-backed keys and older schemas that require the application to assign keys.
         bool IsIdentity(SqlConnection con, SqlTransaction tx, string table, string column)
         {
             SqlCommand c = new SqlCommand("select COLUMNPROPERTY(OBJECT_ID(@t), @c, 'IsIdentity')", con, tx);
@@ -201,13 +217,34 @@ namespace POSInventorySystem
         {
             if (Cart.Rows.Count == 0) { ShowError("The cart is empty."); return; }
 
+            // Recompute totals on the server immediately before persisting the sale.
             decimal sub = CartSubtotal();
-            decimal discount = Math.Min(ParseMoney(txtDiscount.Text), sub);
+            decimal discount = 0m;
+            if ((!string.IsNullOrWhiteSpace(txtDiscount.Text) && !TryParseMoney(txtDiscount.Text.Trim(), out discount)) || discount < 0)
+            {
+                ShowError("Enter a valid discount amount of zero or more.");
+                return;
+            }
+            if (discount > sub)
+            {
+                ShowError("Discount cannot exceed the cart subtotal.");
+                return;
+            }
+
             decimal tax = Math.Round((sub - discount) * TaxRate, 2);
             decimal total = sub - discount + tax;
-            decimal paid = ParseMoney(txtAmountPaid.Text);
-
+            decimal paid;
+            if (string.IsNullOrWhiteSpace(txtAmountPaid.Text) || !TryParseMoney(txtAmountPaid.Text.Trim(), out paid) || paid < 0)
+            {
+                ShowError("Enter a valid amount paid of zero or more.");
+                return;
+            }
             if (paid < total) { ShowError("Amount paid is less than the total."); return; }
+            if (ddlPayment.SelectedValue != "Cash" && ddlPayment.SelectedValue != "M-Pesa" && ddlPayment.SelectedValue != "Card")
+            {
+                ShowError("Select a valid payment method.");
+                return;
+            }
             decimal change = paid - total;
             int userId = Convert.ToInt32(Session["UserId"]);
             int saleId = 0;
@@ -259,6 +296,7 @@ namespace POSInventorySystem
                         stock.Parameters.AddWithValue("@id", id);
                         if (stock.ExecuteNonQuery() == 0)
                         {
+                            // A concurrent checkout may have consumed the stock; discard the sale header and all prior lines too.
                             tx.Rollback();
                             ShowError("Out of stock: " + r["Name"] + ". Nothing was saved.");
                             return;
@@ -277,10 +315,10 @@ namespace POSInventorySystem
                     }
                     tx.Commit();
                 }
-                catch (Exception ex)
+                catch (SqlException)
                 {
                     tx.Rollback();
-                    ShowError("Sale failed. Nothing was saved. " + ex.Message);
+                    ShowError("Sale could not be completed. Nothing was saved. Please try again.");
                     return;
                 }
             }

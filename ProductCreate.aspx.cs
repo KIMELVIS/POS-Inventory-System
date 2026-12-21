@@ -29,6 +29,7 @@ namespace POSInventorySystem
             }
         }
 
+        // Parse and validate the submitted fields before creating the product record.
         protected void btnSave_Click(object sender, EventArgs e)
         {
             if (!Page.IsValid) return;

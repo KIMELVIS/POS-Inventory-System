@@ -52,6 +52,7 @@ namespace POSInventorySystem
             adjust.Visible = Auth.CanManageProducts;
         }
 
+        // Load active stock records and apply the user's current grid sort order.
         private void BindInventory()
         {
             try

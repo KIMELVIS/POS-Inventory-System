@@ -67,6 +67,7 @@ namespace POSInventorySystem
                 connection.Open();
                 using (SqlTransaction transaction = connection.BeginTransaction(IsolationLevel.Serializable))
                 {
+                    // Serialize the empty-table check and insert so concurrent setup requests cannot create multiple first admins.
                     using (var command = new SqlCommand(
                         "SELECT COUNT_BIG(*) FROM dbo.Users WITH (TABLOCKX, HOLDLOCK)", connection, transaction))
                     {

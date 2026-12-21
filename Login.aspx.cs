@@ -26,6 +26,7 @@ namespace POSInventorySystem
             }
         }
 
+        // Authenticate active users against their stored password hash, then establish their session identity and role.
         protected void btnLogin_Click(object sender, EventArgs e)
         {
             Page.Validate();

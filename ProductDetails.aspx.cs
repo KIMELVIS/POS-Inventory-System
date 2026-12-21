@@ -10,6 +10,7 @@ namespace POSInventorySystem
 {
     public partial class ProductDetails : Page
     {
+        // Load one product's details and expose editing only to product managers.
         protected void Page_Load(object sender, EventArgs e)
         {
             Auth.RequireLogin(this);

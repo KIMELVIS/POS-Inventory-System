@@ -89,6 +89,7 @@ namespace POSInventorySystem
             lnkCancel.NavigateUrl = "~/ProductDetails.aspx?id=" + id;
         }
 
+        // Revalidate the product and save it as either an update or a new record based on the requested ID.
         protected void btnSave_Click(object sender, EventArgs e)
         {
             if (!Page.IsValid) return;

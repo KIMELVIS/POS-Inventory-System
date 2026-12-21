@@ -55,7 +55,7 @@
         </tr>
         <tr>
             <td>Discount</td>
-            <td><asp:TextBox ID="txtDiscount" runat="server" Text="0" Width="100px" AutoPostBack="True" OnTextChanged="txtDiscount_TextChanged"></asp:TextBox></td>
+            <td><asp:TextBox ID="txtDiscount" runat="server" Text="0" Width="100px" TextMode="Number" min="0" step="0.01" AutoPostBack="True" OnTextChanged="txtDiscount_TextChanged"></asp:TextBox></td>
         </tr>
         <tr>
             <td>Tax (16%)</td>
@@ -77,7 +77,7 @@
         </tr>
         <tr>
             <td>Amount paid</td>
-            <td><asp:TextBox ID="txtAmountPaid" runat="server" Width="100px" AutoPostBack="True" OnTextChanged="txtAmountPaid_TextChanged"></asp:TextBox></td>
+            <td><asp:TextBox ID="txtAmountPaid" runat="server" Width="100px" TextMode="Number" min="0" step="0.01" AutoPostBack="True" OnTextChanged="txtAmountPaid_TextChanged"></asp:TextBox></td>
         </tr>
         <tr>
             <td>Change</td>

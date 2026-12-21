@@ -31,6 +31,7 @@ namespace POSInventorySystem
             lblMessage.Text = string.Empty;
         }
 
+        // Create or update a category while preventing duplicate names within the transaction.
         protected void btnSaveCategory_Click(object sender, EventArgs e)
         {
             Page.Validate("Category");
@@ -201,6 +202,7 @@ namespace POSInventorySystem
             BindCategories();
         }
 
+        // Keep category references valid by deleting only categories that have no products.
         private void DeleteCategory(int categoryId)
         {
             using (var connection = new SqlConnection(ConnectionString))
